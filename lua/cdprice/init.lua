@@ -1,6 +1,7 @@
 require("cdprice.set")
 require("cdprice.remap")
 require("cdprice.wsl").setup()
+require("cdprice.osc52").setup()
 require("cdprice.slurm")
 require("cdprice.lazy_init")
 
