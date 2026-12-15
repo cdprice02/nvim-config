@@ -37,6 +37,8 @@ XDG_CONFIG_HOME=/tmp/xdg nvim   # after: mkdir -p /tmp/xdg && ln -s "$PWD" /tmp/
 ```
 
 Plugins are pinned by `lazy-lock.json`. Update with `:Lazy update`, then commit the lockfile.
+Where the config is read-only (a Nix store link), lazy.nvim works on a copy in `stdpath("state")` that each start
+overwrites, so update from a writable checkout.
 
 ## Setup outside Nix
 
