@@ -36,6 +36,23 @@ describe("lsp config", function()
         assert.is_true(analysis.inlayHints.variableTypes)
     end)
 
+    it("withholds ruff's line length from a project that configures Ruff", function()
+        local dir = vim.fn.tempname()
+        vim.fn.mkdir(dir, "p")
+        local function sent()
+            local params = { initializationOptions = vim.lsp.config.ruff.init_options }
+            vim.lsp.config.ruff.before_init(params, { root_dir = dir })
+            return params.initializationOptions.settings.lineLength
+        end
+
+        -- A pyproject.toml alone says nothing about Ruff.
+        vim.fn.writefile({ "[project]" }, dir .. "/pyproject.toml")
+        assert.are.equal(240, sent())
+
+        vim.fn.writefile({ "[tool.ruff]" }, dir .. "/pyproject.toml")
+        assert.is_nil(sent())
+    end)
+
     it("sets ruff's line length to 240", function()
         assert.are.equal(240, vim.lsp.config.ruff.init_options.settings.lineLength)
     end)
