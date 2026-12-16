@@ -90,6 +90,19 @@ describe("format on save", function()
         assert.are.same({ long }, save_and_read(buf))
     end)
 
+    live("ruff", "leaves the line length to a project that configures Ruff", function()
+        conform()
+        local dir = vim.fn.tempname()
+        vim.fn.mkdir(dir .. "/src", "p")
+        vim.fn.writefile({ "[tool.ruff.lint]" }, dir .. "/pyproject.toml")
+        local long = 'x = ["' .. string.rep("a", 50) .. '", "' .. string.rep("b", 50) .. '"]'
+        vim.fn.writefile({ long }, dir .. "/src/long.py")
+        vim.cmd.edit(dir .. "/src/long.py")
+        local lines = save_and_read(vim.api.nvim_get_current_buf())
+        -- Wrapped at Ruff's own default of 88.
+        assert.are.equal(4, #lines)
+    end)
+
     live("stylua", "formats Lua", function()
         conform()
         local buf = buffer("lua", "lua", { "local x={a=1,b=2}", "return x" })

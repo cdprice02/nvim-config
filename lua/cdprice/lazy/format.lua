@@ -9,14 +9,10 @@
 
 local config_dir = vim.fn.stdpath("config")
 
--- VS Code's ruff.lineLength (240), passed on the command line the way the
--- Ruff extension's default configurationPreference (editorFirst) applied
--- it: over whatever the project's own config says. --config is a global
--- ruff option, so it goes before the subcommand conform supplies.
-local ruff_line_length = { "--config", "line-length=240" }
+local ruff_config = require("cdprice.ruff_config")
 
---- conform's own {name} ruff formatter, with the line length above and,
---- for a notebook opened as a `# %%` script (jupytext.nvim), a .py
+--- conform's own {name} ruff formatter, with the default line length where
+--- the project has no Ruff config (--config overrides every file) and, for a notebook opened as a `# %%` script (jupytext.nvim), a .py
 --- --stdin-filename: given the .ipynb name, ruff expects notebook JSON on
 --- stdin.
 local function ruff(name)
@@ -30,7 +26,11 @@ local function ruff(name)
                     args[i] = filename
                 end
             end
-            return vim.list_extend(vim.deepcopy(ruff_line_length), args)
+            if ruff_config.in_project(ctx.dirname) then
+                return args
+            end
+            -- --config is a global option, so it precedes the subcommand.
+            return vim.list_extend({ "--config", "line-length=" .. ruff_config.line_length }, args)
         end
     end
     return { args = with(base.args), range_args = base.range_args and with(base.range_args) or nil }
